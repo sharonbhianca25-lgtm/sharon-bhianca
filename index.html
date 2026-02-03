@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="L4s7y2wHVwqWIKW5JIDyrTqH9yQdNUn-_UgwtSGjbGk" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sharon Bhianca - Modern Portfolio</title>
+  
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <!-- Spline Viewer -->
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.96/build/spline-viewer.js"></script>
+
+  <style>
+    /* --- CSS VARIABLES & RESET --- */
+    :root {
+      --primary: #8b5cf6; /* Violet */
+      --secondary: #d946ef; /* Fuchsia */
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.6);
+      --text-light: #f8fafc;
+      --text-gray: #94a3b8;
+      --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+      --glass: blur(12px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* --- BACKGROUND ANIMATION (Ornamen Cahaya) --- */
+    .background-anim {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: moveOrb 20s infinite alternate;
+    }
+
+    .orb-1 { width: 400px; height: 400px; background: var(--primary); top: -100px; left: -100px; animation-duration: 25s; }
+    .orb-2 { width: 300px; height: 300px; background: var(--secondary); bottom: 10%; right: -50px; animation-duration: 30s; }
+    .orb-3 { width: 200px; height: 200px; background: #6366f1; top: 40%; left: 30%; animation-duration: 22s; }
+
+    @keyframes moveOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 50px) scale(1.2); }
+    }
+
+    /* --- NAVIGATION --- */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.2rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: var(--glass);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-logo { font-size: 1.5rem; font-weight: 700; color: white; }
+    .nav-logo span { color: var(--primary); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--text-light); font-weight: 500; transition: 0.3s; }
+    .nav-links a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+    .nav-contact {
+      padding: 0.6rem 1.5rem;
+      background: var(--gradient);
+      border: none;
+      color: white;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .nav-contact:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(139, 92, 246, 0.5); }
+
+    .hamburger { display: none; flex-direction: column; cursor: pointer; gap: 5px; }
+    .hamburger span { width: 25px; height: 3px; background: white; border-radius: 2px; transition: 0.3s; }
+
+    /* Mobile Menu */
+    .overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8); z-index: 998;
+      opacity: 0; visibility: hidden; transition: 0.3s;
+    }
+    .mobile-menu {
+      position: fixed; top: 0; right: -100%; width: 70%; height: 100vh;
+      background: #1e293b; z-index: 999; padding: 3rem 2rem;
+      display: flex; flex-direction: column; gap: 2rem;
+      transition: 0.4s; box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+    }
+    .mobile-menu.open { right: 0; }
+    .overlay.active { opacity: 1; visibility: visible; }
+    .mobile-menu a { color: white; text-decoration: none; font-size: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; }
+    .close-btn { align-self: flex-end; cursor: pointer; font-size: 1.5rem; }
+
+    /* --- GENERAL LAYOUT & SCROLL ANIMATION --- */
+    section {
+      padding: 100px 5%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; width: 100%; }
+    
+    .section-title { text-align: center; margin-bottom: 4rem; }
+    .section-title h2 { font-size: 2.5rem; margin-bottom: 10px; }
+    .section-title h2 span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .section-title p { color: var(--text-gray); }
+
+    /* Scroll Reveal Classes */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s ease-out;
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- HERO SECTION --- */
+    #home { flex-direction: row; align-items: center; padding-top: 120px; }
+    .hero-wrapper { display: flex; align-items: center; width: 100%; gap: 2rem; }
+    .content { flex: 1; z-index: 2; }
+    .content h1 { font-size: 3.5rem; line-height: 1.2; margin-bottom: 1.5rem; }
+    
+    /* --- ANIMASI TEKS FANJI --- */
+    .name-highlight {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+      animation: textGlow 2s infinite alternate ease-in-out;
+    }
+
+    @keyframes textGlow {
+      0% { filter: drop-shadow(0 0 5px rgba(139, 92, 246, 0.5)); transform: scale(1); }
+      100% { filter: drop-shadow(0 0 20px rgba(217, 70, 239, 0.8)); transform: scale(1.05); }
+    }
+
+    .content p { color: var(--text-gray); margin-bottom: 2rem; max-width: 500px; font-size: 1.1rem; }
+    
+    .buttons { display: flex; gap: 1rem; margin-bottom: 2rem; }
+    .btn { padding: 0.8rem 2rem; border-radius: 50px; border: none; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    .btn-primary { background: var(--gradient); color: white; }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: white; }
+    
+    .bg-main-container { flex: 1; height: 500px; position: relative; }
+    spline-viewer { width: 100%; height: 100%; }
+
+    /* --- ABOUT SECTION --- */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    
+    .about-img-wrapper { display: flex; justify-content: center; position: relative; }
+    .about-img {
+      width: 350px; height: 350px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 5px solid var(--primary);
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+      animation: pulseGlow 3s infinite;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.7); }
+      100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+    }
+
+    /* --- PROJECTS SECTION --- */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    
+    .project-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: 0.3s;
+    }
+    .project-card:hover { transform: translateY(-10px); border-color: var(--secondary); }
+    
+    .project-img-box { height: 200px; overflow: hidden; position: relative; }
+    .project-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+    .project-card:hover .project-img-box img { transform: scale(1.1); }
+    
+    .project-info { padding: 1.5rem; }
+    .project-info h3 { margin-bottom: 0.5rem; color: white; }
+    .project-info p { font-size: 0.9rem; color: var(--text-gray); margin-bottom: 1rem; }
+
+    /* --- SKILLS SECTION --- */
+    .skills-container {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      padding: 2rem;
+    }
+    
+    .skill-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .skill-logo {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+      transition: 0.3s;
+    }
+    
+    .skill-item:hover .skill-logo { transform: scale(1.2); filter: drop-shadow(0 0 20px var(--primary)); }
+    
+    /* Floating animation delays */
+    .skill-item:nth-child(1) { animation-delay: 0s; }
+    .skill-item:nth-child(2) { animation-delay: 0.5s; }
+    .skill-item:nth-child(3) { animation-delay: 1s; }
+    .skill-item:nth-child(4) { animation-delay: 1.5s; }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* --- CERTIFICATES SECTION --- */
+    .cert-wrapper {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 20px;
+      border: 1px solid var(--primary);
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.2);
+    }
+    
+    .cert-img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* --- CONTACT SECTION --- */
+    .contact-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 3rem;
+      border-radius: 20px;
+    }
+    
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-gray); }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: white;
+      font-family: 'Poppins';
+      outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+
+    /* --- TOAST NOTIFICATION (Custom Alert) --- */
+    #toast {
+      visibility: hidden;
+      min-width: 280px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      text-align: center;
+      border-radius: 12px;
+      padding: 16px;
+      position: fixed;
+      z-index: 2000;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+      font-size: 15px;
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s, visibility 0.5s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    #toast.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 50px;
+    }
+    
+    #toast i {
+      color: var(--secondary);
+      font-size: 1.2rem;
+    }
+
+    /* --- FOOTER --- */
+    footer { background: #020617; padding: 2rem; text-align: center; color: var(--text-gray); border-top: 1px solid rgba(255,255,255,0.05); }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 992px) {
+      .nav-links, .nav-contact { display: none; }
+      .hamburger { display: flex; }
+      
+      #home { flex-direction: column; text-align: center; padding-top: 100px; }
+      .hero-wrapper { flex-direction: column; }
+      .buttons { justify-content: center; }
+      
+      .about-grid { grid-template-columns: 1fr; text-align: center; }
+    }
+    
+    @media (max-width: 600px) {
+      .content h1 { font-size: 2.5rem; }
+      .bg-main-container { height: 350px; width: 100%; }
+      .about-img { width: 250px; height: 250px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Animated Ornaments -->
+  <div class="background-anim">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">My Protofolio<span>.</span></div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#certificates">Certificates</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button class="nav-contact" onclick="document.getElementById('contact').scrollIntoView()">Hire Me</button>
+    
+    <div class="hamburger" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="close-btn" onclick="toggleMenu()">
+      <i class="fas fa-times"></i>
+    </div>
+    <a href="#home" onclick="toggleMenu()">Home</a>
+    <a href="#about" onclick="toggleMenu()">About</a>
+    <a href="#projects" onclick="toggleMenu()">Projects</a>
+    <a href="#skills" onclick="toggleMenu()">Skills</a>
+    <a href="#certificates" onclick="toggleMenu()">Certificates</a>
+    <a href="#contact" onclick="toggleMenu()">Contact</a>
+  </div>
+
+  <!-- HOME SECTION -->
+  <section id="home">
+    <div class="container">
+      <div class="hero-wrapper">
+        <div class="content reveal">
+          <h1>Hey I'm <span class="name-highlight">Sharon</span></h1>
+          <p>
+            Creative Developer & 3D Enthusiast. I build immersive web experiences that blend technology and art with a modern purple neon aesthetic.
+          </p>
+          <div class="buttons">
+            <button class="btn btn-primary" onclick="document.getElementById('projects').scrollIntoView()">View Work</button>
+            <button class="btn btn-outline" onclick="document.getElementById('contact').scrollIntoView()">Contact Me</button>
+          </div>
+          
+          <!-- Social Links: TikTok, GITHUB (New), Instagram -->
+          <div style="display: flex; gap: 1.5rem; margin-top: 1rem; justify-content: center;">
+            <!-- TikTok -->
+            <a href="https://www.tiktok.com/@fanji494?_r=1&_t=ZS-93FUfEskwyq" target="_blank" style="color: white; font-size: 1.5rem;"><i class="fab fa-tiktok"></i></a>
+            
+            <!-- GITHUB (Added Here) -->
+            <a href="https://github.com/sharonbhianca25-hue" target="_blank" style="color: white; font-size: 1.5rem;"><i class="fab fa-github"></i></a>
+            
+            <!-- Instagram -->
+            <a href="https://www.instagram.com/bhiancaasha?igsh=MXhjMDM2YjRqN2dwag==" target="_blank" style="color: white; font-size: 1.5rem;"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="bg-main-container reveal">
+          <spline-viewer url="https://prod.spline.design/BoWg-dch2T9e59sl/scene.splinecode"></spline-viewer>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section id="about">
+    <div class="container">
+      <div class="section-title reveal">
+        <h2>About <span>Me</span></h2>
+        <p>Get to know the person behind the code</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-img-wrapper reveal">
+          <img src="https://z-cdn-media.chatglm.cn/files/8fdef278-59e5-4651-90ca-3d9fc4cb5504.png?auth_key=1868974348-a5fa63c7c5234b9fb3706db906a66bcc-0-ba943542a9c5f090f53ac8a335b8ebbb" alt="FANJI" class="about-img">
+        </div>
+        <div class="about-text reveal">
+          <h3 style="font-size: 2rem; margin-bottom: 1rem;">Who am I?</h3>
+          <p style="color: var(--text-gray); margin-bottom: 1rem;">
+            I am a student who likes playing computers. I love transforming complex problems into beautiful, simple, and intuitive interface designs.
+          </p>
+          <p style="color: var(--text-gray);">
+            My journey involves exploring new technologies in 3D web development and automation. I believe in writing clean, efficient code and creating experiences that users love.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS SECTION -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-title reveal">
+        <h2>My <span>Projects</span></h2>
+        <p>Recent works and experiments</p>
+      </div>
+      <div class="projects-grid">
+        
+        <!-- Project 1 -->
+        <div class="project-card reveal">
+          <div class="project-img-box">
+            <img src="https://z-cdn-media.chatglm.cn/files/dc52ac3b-957a-46ec-8f8a-4b094e18d6a1.png?auth_key=1868974348-00266d91ed5a4323bcf72b55f186ba3b-0-17a8c9dda5dda6c59036e25cea5a0a86" alt="AgriAI Assistant">
+          </div>
+          <div class="project-info">
+            <h3>AgriAI Assistant</h3>
+            <p>An AI-powered chat interface for agricultural consultation. Built with modern UI principles.</p>
+            <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 600;">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-card reveal">
+          <div class="project-img-box">
+            <img src="https://z-cdn-media.chatglm.cn/files/6d86a86d-132a-4e4a-855b-546ac24aad21.png?auth_key=1868974348-fb253ba1046c43bfa6549d48d4a57567-0-df9494c7596d5c8860e5e5ccd462996d" alt="Automation Workflow">
+          </div>
+          <div class="project-info">
+            <h3>Automation Workflow</h3>
+            <p>A complex automation system connecting multiple APIs and agents for seamless data processing.</p>
+            <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 600;">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-card reveal">
+          <div class="project-img-box">
+            <img src="https://z-cdn-media.chatglm.cn/files/f455a549-c573-4123-bdc2-53ba28fecbda.png?auth_key=1868974348-5d919441e8a94ebe9dc39d8fe932c77e-0-0db363be535596482e832f53ecc2c304" alt="Web Development">
+          </div>
+          <div class="project-info">
+            <h3>Portfolio Frontend</h3>
+            <p>A live code editing interface showcasing real-time preview capabilities and modern layout.</p>
+            <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 600;">View Details &rarr;</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS SECTION -->
+  <section id="skills">
+    <div class="container">
+      <div class="section-title reveal">
+        <h2>My <span>Skills</span></h2>
+        <p>Technologies I work with</p>
+      </div>
+      <div class="skills-container reveal">
+        
+        <!-- HTML Logo -->
+        <div class="skill-item">
+          <img src="https://z-cdn-media.chatglm.cn/files/4b99646f-8b95-47cc-938a-724e7a558d76.png?auth_key=1868974348-48576b40f45c4ba9bec105503074d82e-0-f3769f3afc6a79be2e89681454580774" alt="HTML5" class="skill-logo">
+        </div>
+
+        <!-- CSS Logo -->
+        <div class="skill-item">
+          <img src="https://z-cdn-media.chatglm.cn/files/13019765-3aba-4b04-a685-2db2b2f10ab4.png?auth_key=1868974348-13bbe12a72804cfea3b702e2a5b02e45-0-7a8663f329e381f3a71b3f3156033c01" alt="CSS3" class="skill-logo">
+        </div>
+
+        <!-- JavaScript Logo -->
+        <div class="skill-item">
+          <img src="https://z-cdn-media.chatglm.cn/files/5d695355-7d2c-44d4-a3b4-95fce78cd8c0.png?auth_key=1868976531-4481531e1a84415b86aa17eb328f3d1e-0-09b25f615e0748b61cd2a1cc02cf229e" alt="JavaScript" class="skill-logo">
+        </div>
+
+        <!-- GitHub Logo -->
+        <div class="skill-item">
+          <img src="https://z-cdn-media.chatglm.cn/files/9239ec64-11bf-47ec-82ac-7a874501e414.png?auth_key=1868974348-ad493ab1fd2948e7bcb37900cadd047f-0-6acfb818d7da08cf81ffd1d5df4235a6" alt="GitHub" class="skill-logo">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATES SECTION -->
+  <section id="certificates">
+    <div class="container">
+      <div class="section-title reveal">
+        <h2>My <span>Certificates</span></h2>
+        <p>Achievements & Recognition</p>
+      </div>
+      
+      <div class="cert-wrapper reveal">
+        <img src="https://z-cdn-media.chatglm.cn/files/c80f2821-f1c0-4f32-9fd9-75ca6370ae75.png?auth_key=1868974348-3857b128381a4767aa9097b83b5eca72-0-b60509e0301ebdc0f234941dd7b99a84" alt="Certificate of Appreciation" class="cert-img">
+        <h3 style="margin-top: 1.5rem; color: white;">Certificate of Appreciation</h3>
+        <p style="color: var(--text-gray);">Indigo AI Connect - Build Your First AI App</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-title reveal">
+        <h2>Contact <span>Me</span></h2>
+        <p>Let's work together</p>
+      </div>
+      <div class="contact-wrapper reveal">
+        <!-- Form updated with action="mailto:..." -->
+        <form id="contactForm" action="mailto:sharonbhianca25@gmail.com" method="post" enctype="text/plain">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" placeholder="Your Name" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="Your Email" required>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2026 sharon bhianca Portfolio. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Toast Notification Element -->
+  <div id="toast"><i class="fas fa-paper-plane"></i> Opening Email Client...</div>
+
+  <script>
+    // Toggle Mobile Menu
+    function toggleMenu() {
+      const hamburger = document.querySelector('.hamburger');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const overlay = document.getElementById('overlay');
+      
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      overlay.classList.toggle('active');
+      
+      if (mobileMenu.classList.contains('open')) {
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Scroll Animation Logic (Intersection Observer)
+    const observerOptions = {
+      threshold: 0.15, // Trigger when 15% of element is visible
+      rootMargin: "0px 0px -50px 0px"
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const mobileMenu = document.getElementById('mobileMenu');
+      const hamburger = document.querySelector('.hamburger');
+      const overlay = document.getElementById('overlay');
+      
+      if (mobileMenu.classList.contains('open') && 
+          !mobileMenu.contains(event.target) && 
+          !hamburger.contains(event.target)) {
+        toggleMenu();
+      }
+    });
+
+    // Handle Contact Form Submission with Custom UI
+    const contactForm = document.getElementById('contactForm');
+    
+    contactForm.addEventListener('submit', function(e) {
+      // Prevent default submission briefly to show our nice UI
+      e.preventDefault();
+      
+      showToast();
+      
+      // Allow the mailto link to open after a short delay
+      setTimeout(() => {
+        contactForm.submit();
+      }, 1000);
+    });
+
+    // Toast Notification Function
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.className = "show";
+      setTimeout(function(){ 
+        toast.className = toast.className.replace("show", ""); 
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
